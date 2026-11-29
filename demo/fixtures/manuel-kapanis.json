@@ -1,0 +1,6 @@
+[
+  {"at": "2030-01-01T21:00:00Z", "kind": "user", "text": "Çalışıyorum"},
+  {"at": "2030-01-01T21:10:00Z", "kind": "user", "text": "GÜNÜ BİTİR", "delivery_ok": false},
+  {"at": "2030-01-02T00:30:00+03:00", "kind": "heartbeat"},
+  {"at": "2030-01-03T04:00:00+03:00", "kind": "auto_close"}
+]

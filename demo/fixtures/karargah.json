@@ -1,0 +1,11 @@
+[
+  {"at": "2029-12-31T20:00:00+03:00", "kind": "user", "text": "Odak modu"},
+  {"at": "2029-12-31T20:15:00+03:00", "kind": "minder", "tier": 2, "text": "Örnek çalışma planını gözden geçir"},
+  {"at": "2029-12-31T20:45:00+03:00", "kind": "minder", "tier": 1, "text": "Sentetik proje teslimi", "deadline": "2030-01-01T12:00:00+03:00", "official": true},
+  {"at": "2029-12-31T21:00:00+03:00", "kind": "heartbeat"},
+  {"at": "2030-01-01T01:00:00Z", "kind": "auto_close"},
+  {"at": "2030-01-01T01:00:00Z", "kind": "auto_close"},
+  {"at": "2030-01-01T04:30:00+03:00", "kind": "heartbeat"},
+  {"at": "2030-01-01T08:15:00+03:00", "kind": "morning_briefing"},
+  {"at": "2030-01-01T08:45:00+03:00", "kind": "morning_briefing"}
+]
