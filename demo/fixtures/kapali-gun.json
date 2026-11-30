@@ -1,0 +1,13 @@
+{
+  "initial_closed_day": "2029-12-31",
+  "events": [
+    {"id": "heartbeat", "at": "2030-01-01T08:00:00+03:00", "kind": "heartbeat"},
+    {"id": "yaklasan", "at": "2030-01-01T08:10:00+03:00", "kind": "minder",
+     "report": {"as_of": "2030-01-01T08:10:00+03:00", "tier": 1, "text": "Yaklaşan sentetik teslim",
+                "deadline": "2030-01-02T13:00:00+03:00", "official": true}},
+    {"id": "brifing", "at": "2030-01-01T08:20:00+03:00", "kind": "morning_briefing"},
+    {"id": "acil", "at": "2030-01-01T08:30:00+03:00", "kind": "minder",
+     "report": {"as_of": "2030-01-01T08:30:00+03:00", "tier": 1, "text": "Acil sentetik teslim",
+                "deadline": "2030-01-01T18:00:00+03:00", "official": true}}
+  ]
+}

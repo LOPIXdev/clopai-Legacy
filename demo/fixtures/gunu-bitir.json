@@ -1,0 +1,13 @@
+{
+  "events": [
+    {"id": "odak", "at": "2029-12-31T20:00:00+03:00", "kind": "user", "text": "Odak modu"},
+    {"id": "rutin", "at": "2029-12-31T20:15:00+03:00", "kind": "minder",
+     "report": {"as_of": "2029-12-31T20:14:00+03:00", "tier": 2, "text": "Örnek çalışma planını gözden geçir"}},
+    {"id": "teslim", "at": "2029-12-31T20:45:00+03:00", "kind": "minder",
+     "report": {"as_of": "2029-12-31T20:45:00+03:00", "tier": 1, "text": "Sentetik proje teslimi",
+                "deadline": "2030-01-01T12:00:00+03:00", "official": true}},
+    {"id": "otomatik-kapanis", "at": "2030-01-01T01:00:00Z", "kind": "auto_close"},
+    {"id": "ayni-tarih-tekrar", "at": "2030-01-01T04:00:00+03:00", "kind": "auto_close"},
+    {"id": "kapanis-sonrasi", "at": "2030-01-01T08:30:00+03:00", "kind": "heartbeat"}
+  ]
+}
