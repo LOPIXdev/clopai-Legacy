@@ -1,184 +1,110 @@
-# C-LOPAI V0.5
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/06effea7-f7ea-4387-a3d0-24d2e411a958" width="115" alt="C-LOPAI character logo" />
+</p>
 
-**C-LOPAI**, OpenClaw üzerinde çalışan, kendi VPS ortamında barındırılan ve LLM tabanlı çalışan kişisel bir yapay zekâ komuta sistemidir. Temel amacı; günlük yaşam, planlama, hatırlatmalar, alışkanlık takibi, kişisel destek ve sistem yönetimi gibi farklı alanlardan sorumlu alt ajanları tek bir merkezden koordine etmektir.
+# C-LOPAI — From Specialist Agents to Accountable Coordination
 
-Bu proje basit bir fikirle başladı: Her şeyi tek bir genel amaçlı chatbot’a yaptırmak yerine, her biri net bir role sahip, kendi bağlamı ve hafızası olan, gerektiğinde merkezi komutanla kontrollü biçimde bilgi paylaşabilen modüler bir kişisel yapay zekâ ağı kurmak. C-LOPAI bu ağın merkezindeki komutan ajan olarak tasarlandı.
+> **Silence is a valid action.**
 
-**V0.5** sürümü, sistemin temel mimarisini oluşturur. Bu sürümde odak noktası; ajan orkestrasyonu, ortak bağlam paylaşımı, arka plan kontrolleri, Telegram üzerinden etkileşim ve alt ajanlar arasında ilk köprü yapısının kurulmasıdır.
+C-LOPAI started as the central command layer above my personal ecosystem of specialist AI assistants (reminders, focus, tracking, web tasks). Having multiple useful agents quickly exposed a system-level problem: **when independent assistants share no priority contract or attention budget, they compete for the user's attention and produce conflicting state.**
 
----
+What began as a policy-driven OpenClaw commander (`GOALS`, `PROTOCOLS`, `ATTENTION`, `CONTEXT_BRIDGE`) exposed sharp gaps between written rules, scheduled jobs, and actual state transitions. I later recovered selected coordination rules as a self-contained, deterministic **Python** replay engine with synthetic specialist inputs, durable day-close guards, and inspectable decision traces.
 
-## C-LOPAI Ne Yapar?
+## The Story: Why Written Policies Were Not Enough
 
-C-LOPAI yalnızca mesajlara cevap veren bir sohbet asistanı değildir. Daha çok, hafif ama genişleyebilir bir kişisel yapay zekâ komuta merkezi olarak düşünülmüştür.
+### 1. From Isolated Tools to an Advisor Layer (April–May 2026)
 
-Bu aşamada sistem şunları yapabilir:
+Instead of building another specialist bot, I separated the general-assistant role (`FIXER`) from the central `main` agent (`C-LOPAI`) and designed a hub-and-spoke contract:
 
-- birden fazla uzmanlaşmış ajanı koordine eder;
-- alt ajanlardan gelen durum raporlarını okuyabilir;
-- merkezi sistem durumunu takip eder;
-- ajan ağı için ortak bir context bridge dosyasını günceller;
-- OpenClaw cron görevleriyle zamanlanmış arka plan kontrolleri çalıştırabilir;
-- Telegram üzerinden kullanıcıyla iletişim kurar;
-- günlük hafıza ve operasyon notları tutar;
-- ileride yeni ajanların eklenebileceği modüler bir mimari sunar.
+* **Shared Context:** Specialists publish structured summaries (`CONTEXT_REPORT.md`); the commander evaluates conflicts and issues directives (`CONTEXT_BRIDGE.md`).
+* **Advisor Over Invisible Autonomy:** Rather than acting silently without explanation, C-LOPAI was designed to protect user attention—deferring routine noise, escalating critical deadlines, and logging *why* a decision was made.
+* **Attention as a Resource:** Historical policies separated strategic importance (`GOALS`), behavioral reflexes (`PROTOCOLS`), and interruption limits (`ATTENTION`, quiet hours, and *"Silence is a valid action"*).
 
-Uzun vadeli hedef, C-LOPAI’yi yalnızca reaktif cevap veren bir asistandan çıkarıp, kullanıcının durumunu takip eden, gerektiğinde sessiz kalabilen, gerektiğinde yönlendirme yapan daha proaktif bir kişisel işletim katmanına dönüştürmektir.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/5fc64fd5-2815-48c4-8701-ba63e4362318" width="280" alt="Historical C-LOPAI Telegram screenshot introducing the specialist agent network (April 30, 2026)" />
+</p>
+<p align="center">
+  <sub><em>Historical Telegram test (April 30, 2026) — C-LOPAI recognizing the specialist network topology.</em></sub>
+</p>
 
----
+### 2. Where the Architecture Met Reality
 
-## Ajan Ağı
+Running scheduled model-driven heartbeats and day-close routines on a Linux VPS exposed failures that a smarter model could not fix:
 
-C-LOPAI, çok ajanlı sistemin merkezi komutanıdır. Her alt ajan kendi uzmanlık alanından sorumludur ve kendi bağlamını ana sisteme raporlayarak genel resmi besler.
+* **Reply ≠ State Transition:** After a close-day command returned a convincing confirmation, manual terminal checks showed `STATE.md` and `CONTEXT_BRIDGE.md` still held stale timestamps—even after an automated fix report claimed success.
+* **Write Permission ≠ Integration:** Fixing root file ownership restored heartbeat writes and updated timestamps, yet the collected specialist report count remained `0`.
+* **Partial Closure & Overwrites:** A failed manual close (`Message failed`) left only a dated note while leaving shared state inconsistent, and routine morning heartbeats could overwrite a previously closed day. V0.6 separated manual current-date closure from silent `04:00` previous-date closure, enforcing persistence before optional delivery and protecting night mode.
 
-### C-LOPAI — Komutan Ajan
+### 3. Honest Recovery: A Deterministic Policy Replay (Late 2026)
 
-C-LOPAI ana ajandır. Genel durumu okur, diğer ajanlardan gelen sinyalleri yorumlar, ortak dosyaları günceller ve sistemin sessiz kalması mı, kullanıcıyı uyarması mı, yoksa belirli bir alana dikkat yönlendirmesi mi gerektiğine karar verir.
+A source audit confirmed that historical C-LOPAI had no standalone executable dispatcher—it was a prompt-and-policy architecture running on OpenClaw. Rather than pretending to restore a live five-agent fleet, I implemented selected V0.5/V0.6 rules as a clean, offline **Python** replay engine driven by synthetic **MINDER** and **FORCER** signals.
 
-Öncelikler, sistem durumu, ajan direktifleri ve genel koordinasyon C-LOPAI’nin sorumluluğundadır.
+## Architecture Comparison
 
-### Fixer — Genel Yardımcı Ajan
+```text
+[Historical Policy-Driven Track · April–May 2026]
+Specialist Workspaces (CONTEXT_REPORT.md) ──> OpenClaw Host + Cron (30m Heartbeat / 04:00 Close)
+                                                    │
+                                                    ▼
+                                    C-LOPAI (GOALS / PROTOCOLS / ATTENTION)
+                                    ├── STATE.md & CONTEXT_BRIDGE.md
+                                    └── Telegram Delivery (routing / permission / partial-close risks)
 
-Fixer; araştırma, teknik görevler, dosya işlemleri, sistem yönetimi, komut çalıştırma ve genel yardım gibi pratik işleri üstlenir. Sistemin teknik ve operasyonel yardımcı koludur.
+[Recovered Deterministic Replay · Late 2026]
+Synthetic Fixture JSON (MINDER / FORCER + Istanbul Timestamps)
+        │
+        ▼
+demo/events.py ──> demo/replay.py (Policy & Attention Engine) ──> demo/storage.py (Durable Date Guard)
+                                                                      ├── STATE.md & CONTEXT_BRIDGE.md
+                                                                      ├── memory/YYYY-MM-DD.md
+                                                                      ├── trace.json (decision audit)
+                                                                      └── outbox.json (simulated delivery)
+```
 
-### Minder — Hatırlatıcı ve Zamanlama Ajanı
+## What the Recovered Prototype Demonstrates
 
-Minder; hatırlatmalar, deadline’lar, takvim benzeri görevler ve tekrar eden bildirimlerden sorumludur. Sistemin zamanı takip eden ve önemli tarihleri kaçırmamasını sağlayan parçasıdır.
+* **Attention-Aware Arbitration:** Defers routine MINDER signals during active focus (`DEFERRED`), escalates critical `<24h` Tier-1 deadlines (`URGENT_OVERRIDE`), and finishes routine checks silently (`SILENT`).
+* **Explicit Day-Close Semantics:** Manual closure targets the current `Europe/Istanbul` calendar date; the `04:00` automatic fixture targets the preceding calendar date with zero delivery attempts.
+* **Durable Repeat Guard & Night Protection:** Repeating the same close event returns `NO_ACTION`, and subsequent routine heartbeats preserve the closed night-mode state.
+* **Domain State vs. Transport Outcome:** A simulated delivery failure (`FAILED` in `outbox.json`) never rolls back or reopens a committed closure.
+* **Local Interruption Recovery:** Per-file atomic replacement and sequence reconciliation (`--resume`) across output artifacts for the same fixture and replay version.
 
-### Forcer — Koçluk Ajanı
+## Try the Local Demonstrator
 
-Forcer; motivasyon, disiplin, odak, yeniden başlama ve düşük enerjili günlerde destek sağlamak için tasarlanmıştır. Farklı koçluk tonlarıyla çalışabilecek şekilde kurgulanmıştır.
+Requires **Python 3** (standard library; no external model APIs or live bots). From the recovered `portfolio-release` root:
 
-### Shaper — Sağlık ve Alışkanlık Takip Ajanı
+```powershell
+$run = 'demo/runs/showcase-' + (Get-Date -Format yyyyMMdd-HHmmss)
+python -B -m unittest discover -s demo/tests -v
+python -B -m demo --fixture demo/fixtures/gunu-bitir.json --output "$run/gunu-bitir"
+python -B -m demo --fixture demo/fixtures/gunu-bitir.json --output "$run/gunu-bitir" --resume
+python -B -m demo --fixture demo/fixtures/manuel-kapanis.json --output "$run/manuel-kapanis"
+```
 
-Shaper; sigara kullanımı, yemek kayıtları ve günlük alışkanlık takibi gibi alanlara odaklanır. İlerleyen sürümlerde kalori tahmini, detaylı raporlar, fiziksel kapasite takibi ve giyilebilir cihaz entegrasyonu gibi işlevlerle genişletilmesi hedeflenmektedir.
+Inspect the generated decision trace, simulated outbox, and committed state:
 
-### Healer — Psikolojik Destek Ajanı
+```powershell
+Get-Content "$run/gunu-bitir/trace.json" -Encoding UTF8
+Get-Content "$run/manuel-kapanis/outbox.json" -Encoding UTF8
+Get-Content "$run/manuel-kapanis/STATE.md" -Encoding UTF8
+```
 
-Healer, ayrı servis yapısına sahip destek odaklı bir ajandır. Diğer OpenClaw ajanlarıyla aynı mesaj gönderme yolu üzerinden kontrol edilmez. Bunun yerine kendi raporları ve özetleri aracılığıyla C-LOPAI’ye daha üst düzey psikolojik bağlam sağlar.
+### Example Replay Outcomes (Synthetic Fixtures)
 
----
+| Synthetic Event (`Europe/Istanbul`) | Decision / Outcome |
+|---|---|
+| Focus mode starts | `SILENT` (state & FORCER directive updated) |
+| Routine reminder arrives during focus | `DEFERRED` (queued for briefing) |
+| Critical deadline (`<24h`) arrives | `URGENT_OVERRIDE` (simulated delivery) |
+| `04:00` automatic close | `CLOSED` (targets preceding calendar date; silent) |
+| Repeated close for same date | `NO_ACTION` (durable date guard) |
+| Later routine heartbeat (`08:30`) | `SILENT` (night mode preserved) |
+| Manual close with simulated send error | `CLOSED` state persists; `FAILED` recorded in `outbox.json` |
 
-## Context Bridge: Ajanlar Arası Köprü
+*(Final recovery acceptance recorded **23 passing combined automated tests**—covering attention rules, date rollover, overlapping/repeated close, local competing writers, partial-write recovery, failed delivery, and missing/stale reports—plus **10 byte-identical artifacts** across clean and network-blocked runs.)*
 
-Sistemin en önemli parçalarından biri ajanlar arasındaki **context bridge** yapısıdır.
+## Scope, Limitations & My Role
 
-Her alt ajan, kendi alanındaki durumu özetleyen bir `CONTEXT_REPORT.md` dosyası tutabilir. Bu raporda genel olarak şunlar yer alır:
-
-- kullanıcının o ajan alanındaki güncel durumu;
-- tespit edilen riskler;
-- değerlendirilebilecek fırsatlar;
-- başka bir ajandan istenen destek;
-- C-LOPAI’ye yükseltilmesi gereken kararsız konular;
-- acil dikkat gerektiren bayraklar.
-
-C-LOPAI, zamanlanmış kontroller sırasında bu raporları okur ve merkezi `CONTEXT_BRIDGE.md` dosyasını günceller. Bu dosya, ajanlar arasındaki komuta katmanı gibi çalışır. C-LOPAI bu köprü üzerinden sisteme şunu söylemiş olur:
-
-> “Genel durum bu. Her ajanın şu an özellikle dikkat etmesi gereken noktalar şunlar.”
-
-Bu yapı sayesinde sistem yalnızca birbirinden bağımsız botlardan oluşmaz. Ajanlar, merkezi bir bağlam üzerinden koordineli hareket etmeye başlar.
-
----
-
-## Temel Dosyalar ve Sistem Durumu
-
-C-LOPAI, kimliğini, kurallarını, hafızasını ve sistem durumunu okunabilir dosyalar üzerinden yönetir. Bu yaklaşım sistemi daha şeffaf ve gerektiğinde müdahale edilebilir hale getirir.
-
-Önemli workspace dosyaları şunlardır:
-
-- `IDENTITY.md` — C-LOPAI’nin kimliğini tanımlar;
-- `SOUL.md` — tonunu, karakterini ve karar alma tarzını belirler;
-- `AGENTS.md` — ajan ağını ve temel görevleri tanımlar;
-- `USER.md` — kullanıcıyla ilgili üst düzey bağlamı tutar;
-- `TOOLS.md` — kullanılabilir araçları ve kullanım notlarını içerir;
-- `STATE.md` — güncel sistem durumunu saklar;
-- `CONTEXT_BRIDGE.md` — ajan ağına yönelik güncel komutan direktiflerini tutar;
-- `MEMORY.md` — uzun vadeli hafıza notlarını içerir;
-- `memory/YYYY-MM-DD.md` — günlük hafıza kayıtlarıdır;
-- `memory/decisions.md` — önemli kararları ve sistem düzeyi notları saklar.
-
-Bu yapı sayesinde sistemin davranışı tamamen kapalı bir kutu içinde kalmaz. Ajanlar, gerektiğinde bu dosyaları okuyup güncelleyerek kendi durumlarını ve kararlarını izlenebilir hale getirir.
-
----
-
-## Heartbeat ve Zamanlanmış Çalışma
-
-V0.5 ile birlikte C-LOPAI’nin ilk zamanlanmış çalışma modeli kurulmuştur.
-
-Sistem, OpenClaw cron görevleri aracılığıyla C-LOPAI’yi belirli aralıklarla uyandırabilir. Bir heartbeat döngüsünde C-LOPAI şu adımları izleyebilir:
-
-1. kendi mevcut durumunu okur;
-2. alt ajanların context raporlarını inceler;
-3. risk, acil durum veya öncelik çatışması olup olmadığını değerlendirir;
-4. `STATE.md` dosyasını günceller;
-5. `CONTEXT_BRIDGE.md` dosyasını günceller;
-6. önemli bir durum yoksa kullanıcıyı rahatsız etmeden sessiz kalır.
-
-Bu tasarımda önemli bir ilke vardır: **Sessizlik geçerli bir davranıştır.** C-LOPAI yalnızca rutin bir kontrol yaptığı için kullanıcıya bildirim göndermemelidir. Bildirim, ancak gerçekten anlamlı bir neden varsa yapılmalıdır.
-
----
-
-## Günü Bitirme Akışı
-
-V0.5 sürümünde ayrıca erken aşama bir **günü bitirme** akışı da bulunmaktadır.
-
-Kullanıcı `gunu bitir` gibi bir komut verdiğinde, C-LOPAI o günü kapatmak için sistem durumunu güncelleyebilir, günlük hafıza notu yazabilir ve ajan ağını daha düşük bildirimli bir gece moduna hazırlayabilir.
-
-Hedeflenen akış şöyledir:
-
-1. `STATE.md` güncellenir;
-2. `CONTEXT_BRIDGE.md` güncellenir;
-3. `memory/YYYY-MM-DD.md` dosyası yazılır veya güncellenir;
-4. dosya güncellemeleri tamamlandıktan sonra kullanıcıya son mesaj gönderilir.
-
-Bu akış hâlâ sistemin erken otomasyon katmanının bir parçasıdır ve ilerleyen sürümlerde daha güvenli, daha tutarlı ve daha düşük maliyetli hale getirilecektir.
-
----
-
-## V0.5 Mevcut Durumu
-
-C-LOPAI V0.5, sistemin temel mimari kilometre taşıdır.
-
-Bu sürümde tamamlanan başlıca parçalar:
-
-- OpenClaw üzerinde self-hosted ajan altyapısı;
-- Telegram tabanlı etkileşim katmanı;
-- merkezi C-LOPAI komutan ajanı;
-- ilk alt ajan ağı tanımı;
-- ortak workspace dosya yapısı;
-- `STATE.md` ve `CONTEXT_BRIDGE.md` iş akışı;
-- ilk heartbeat / zamanlanmış kontrol tasarımı;
-- alt ajanlar için ilk context-report formatı;
-- erken aşama günü bitirme akışı;
-- haftalık özet ve arşivleme fikrinin temelleri;
-- C-LOPAI ile uzman ajanlar arasında context bridge yaklaşımı.
-
-Bu haliyle sistem, kişisel bir komuta katmanı prototipi olarak kullanılabilir durumdadır. Ancak hâlâ aktif geliştirme aşamasındadır.
-
----
-
-## V0.5 Sonrası Yol Haritası
-
-Bir sonraki aşamada odak, C-LOPAI’yi gerçek kullanımda daha stabil, daha düşük maliyetli ve daha güvenilir hale getirmektir.
-
-Planlanan geliştirmeler:
-
-- daha güvenli ve düşük token kullanımlı heartbeat davranışı;
-- izole ve hafif arka plan session’ları;
-- daha kaliteli günlük hafıza özetleri;
-- daha güçlü alt ajan context raporları;
-- geliştirilmiş otomatik günü bitirme akışı;
-- ajanlar arasında daha net yükseltme ve öncelik kuralları;
-- LLM gerektirmeyen hatırlatmalar için daha deterministik akışlar;
-- zamanlanmış arka plan görevleri için daha iyi maliyet kontrolleri;
-- daha temiz uzun vadeli hafıza ve arşivleme davranışı.
-
-Uzun vadeli hedef, yalnızca konuşabilen değil, aynı zamanda operasyonel davranabilen bir kişisel yapay zekâ sistemi kurmaktır. C-LOPAI; bağlamı anlayan, uzman ajanları koordine eden, kullanıcının dikkatini koruyan ve günlük yaşam yönetimine gereksiz gürültü yaratmadan destek olan bir yapı olarak gelişmeye devam edecektir.
-
----
-
-## Sürüm
-
-**Mevcut public sürüm:** `V0.5`
-
-Bu sürüm, C-LOPAI için ilk kararlı mimari kilometre taşını temsil eder: merkezi bir komutan ajan, uzmanlaşmış alt ajanlar, zamanlanmış arka plan mantığı ve ajanlar arası context bridge yapısına sahip çalışan bir çok ajanlı kişisel yapay zekâ komuta sistemi.
+* **Offline policy replay, not a live multi-agent fleet:** Only synthetic **MINDER** and **FORCER** signals are executed in the local replay; other specialist roles appear only as illustrative bridge directives. No live OpenClaw runtime, OS cron, or real Telegram delivery is invoked.
+* **Local recovery boundary:** Per-file atomic replacement and local reconciliation are not a distributed ACID transaction engine or a guarantee of exactly-once network delivery.
+* **AI-assisted engineering:** I defined the coordination architecture, advisor model, and attention boundaries, debugged real VPS/CLI/permission failures, and directed AI coding tools across the policy design and deterministic recovery.
